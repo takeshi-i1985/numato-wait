@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>待ち時間 管理</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: sans-serif;
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    input[type="number"] {
+      font-size: 20px;
+      width: 100px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 25px;
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #4cbf77;
+      color: white;
+      cursor: pointer;
+    }
+    #message {
+      margin-top: 15px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>待ち時間 管理</h1>
+
+  <p>
+    待ち時間：
+    <input type="number" id="minutes" min="0"> 分
+  </p>
+
+  <strong>混雑状況</strong>
+
+  <label>
+    <input type="radio" name="status" value="空いている" checked>
+    空いている
+  </label>
+  <label>
+    <input type="radio" name="status" value="やや混雑">
+    やや混雑
+  </label>
+  <label>
+    <input type="radio" name="status" value="混雑">
+    混雑
+  </label>
+
+  <button onclick="save()">保存</button>
+  <p id="message"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from 
+  "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+import { getFirestore, doc, setDoc, getDoc } from
+  "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7cOMIgF1Z7SRc1McMrTJn1d8mr9vYlZM",
+  authDomain: "testproject-122c6.firebaseapp.com",
+  projectId: "testproject-122c6",
+  storageBucket: "testproject-122c6.firebasestorage.app",
+  messagingSenderId: "490941745215",
+  appId: "1:490941745215:web:ef9f9f939822ae3b2ed08a",
+  measurementId: "G-KSC4562WC1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const docRef = doc(db, "status", "wait");
+
+window.save = async function () {
+  const minutes = document.getElementById("minutes").value;
+  const status =
+    document.querySelector('input[name="status"]:checked').value;
+
+  if (minutes === "") {
+    document.getElementById("message").textContent =
+      "待ち時間を入力してください";
+    return;
+  }
+
+  await setDoc(docRef, {
+    time: Number(minutes),
+    status: status,
+    updated: new Date().toLocaleTimeString()
+  });
+
+  document.getElementById("message").textContent =
+    "保存しました";
+};
+
+window.onload = async function () {
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+
+    document.getElementById("minutes").value = data.time;
+
+    const radios =
+      document.querySelectorAll('input[name="status"]');
+
+    radios.forEach(radio => {
+      if (radio.value === data.status) {
+        radio.checked = true;
+      }
+    });
+  }
+};
+</script>
+
+</body>
+</html>
